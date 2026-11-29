@@ -1,5 +1,17 @@
 /* Material 3 Expressive (m3.material.io / androidx v14.1.0 + v0.14.0) shape, spring motion, and surface polish */
 
+@property --m3-ripple-r {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --m3-ripple-a {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
 :root {
   /* Master T3 Code radius and drawer motion tokens */
   --radius: 1rem;
@@ -41,6 +53,10 @@
   --m3-motion-default-effects: linear(0, 0.0571, 0.1793, 0.3192, 0.4533, 0.571, 0.6691, 0.7483, 0.8106, 0.8587, 0.8954, 0.9231, 0.9437, 0.959, 0.9703, 0.9785, 0.9845, 0.9889, 0.992, 0.9943, 0.9959, 0.9971, 0.9979, 0.9985, 1);
   --m3-motion-slow-effects-duration: 326ms;
   --m3-motion-slow-effects: linear(0, 0.0574, 0.1799, 0.3202, 0.4544, 0.5722, 0.6703, 0.7494, 0.8116, 0.8596, 0.8961, 0.9237, 0.9442, 0.9594, 0.9706, 0.9788, 0.9847, 0.989, 0.9921, 0.9944, 0.996, 0.9972, 0.998, 0.9986, 1);
+
+  /* M3 Expressive bounded ripple tokens (androidx RippleAnimation.kt: 75ms fade-in, ~225ms expand, ~150ms fade-out) */
+  --m3-ripple-fade-in: 75ms;
+  --m3-ripple-opacity: 14%;
 }
 
 /* Interactive buttons, triggers, toggles, composer controls, and toolbar controls.
@@ -109,13 +125,21 @@
 )) {
   border-radius: var(--m3-btn-radius, var(--m3-pill-control)) !important;
   font-weight: 550;
+  background-image: radial-gradient(
+    circle farthest-corner at 50% 50%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    transparent var(--m3-ripple-r)
+  );
   transition:
     border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
     background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
     color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
     border-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
     box-shadow var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
-    opacity var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects);
+    opacity var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-a var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r 0ms linear var(--m3-motion-fast-effects-duration);
 }
 
 [data-chat-composer-transition-actions] button {
@@ -125,14 +149,25 @@
 [data-chat-composer-transition-prompt] {
   --m3-btn-radius: 0px;
   font-weight: inherit;
+  background-image: none;
 }
 
 /* Titlebar panel controls remount between root and header when the right panel toggles;
- * keep M3 shape morphing while avoiding a background-color fade-in blink under a stationary cursor. */
+ * keep M3 shape morphing and press ripple while avoiding a background-color fade-in blink under a stationary cursor. */
 :is([data-workspace-titlebar-controls], [data-panel-layout-controls]) button {
   transition:
     border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
-    box-shadow var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects);
+    box-shadow var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-a var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r 0ms linear var(--m3-motion-fast-effects-duration);
+}
+
+:is([data-workspace-titlebar-controls], [data-panel-layout-controls]) button:not(:disabled, [aria-disabled="true"], [data-disabled]):active {
+  transition:
+    border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    box-shadow var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    --m3-ripple-a var(--m3-ripple-fade-in) linear;
 }
 
 :where(
@@ -329,9 +364,20 @@
   [data-slot="composer-banner"] button:not([data-slot="button"]),
   :has([data-slot="context-chip-label"]),
   :has([data-slot="workspace-breadcrumb-text"])
-)):not(:disabled):active {
+)):not(:disabled, [aria-disabled="true"], [data-disabled]):active {
   border-radius: var(--m3-shape-sm) !important;
   scale: 1 !important;
+  --m3-ripple-r: 115%;
+  --m3-ripple-a: var(--m3-ripple-opacity);
+  transition:
+    border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    border-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    box-shadow var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    opacity var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    --m3-ripple-a var(--m3-ripple-fade-in) linear;
 }
 
 /* Thread details select & split rows (SplitButtonXSmallTokens.kt: 16px outer pill, 4px inner seam, unified 8px press / 12px open) */
@@ -483,10 +529,18 @@
 
 [data-slot="popover-popup"] [role="radiogroup"]:not(:has([data-effort-row])) > button[role="radio"] {
   border-radius: var(--m3-shape-sm) !important;
+  background-image: radial-gradient(
+    circle farthest-corner at 50% 50%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    transparent var(--m3-ripple-r)
+  );
   transition:
     border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
     background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
-    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects);
+    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-a var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r 0ms linear var(--m3-motion-fast-effects-duration);
 }
 
 [data-slot="popover-popup"] [role="radiogroup"]:not(:has([data-effort-row])) > button[role="radio"]:first-of-type {
@@ -503,9 +557,17 @@
   border-radius: var(--m3-pill-control) !important;
 }
 
-[data-slot="popover-popup"] [role="radiogroup"]:not(:has([data-effort-row])) > button[role="radio"]:not(:disabled):active {
+[data-slot="popover-popup"] [role="radiogroup"]:not(:has([data-effort-row])) > button[role="radio"]:not(:disabled, [aria-disabled="true"], [data-disabled]):active {
   border-radius: var(--m3-shape-xs) !important;
   scale: 1 !important;
+  --m3-ripple-r: 115%;
+  --m3-ripple-a: var(--m3-ripple-opacity);
+  transition:
+    border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    --m3-ripple-a var(--m3-ripple-fade-in) linear;
 }
 
 /* Switches & inline menu switches (SwitchTokens.kt: 16dp unselected -> 24dp selected -> 28dp pressed, FastSpatial motion) */
@@ -566,9 +628,27 @@
 
 [data-slot="number-field-decrement"],
 [data-slot="number-field-increment"] {
+  background-image: radial-gradient(
+    circle farthest-corner at 50% 50%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    transparent var(--m3-ripple-r)
+  );
   transition:
     background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
-    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects);
+    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-a var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r 0ms linear var(--m3-motion-fast-effects-duration);
+}
+
+:is([data-slot="number-field-decrement"], [data-slot="number-field-increment"]):not(:disabled, [aria-disabled="true"], [data-disabled]):active {
+  --m3-ripple-r: 115%;
+  --m3-ripple-a: var(--m3-ripple-opacity);
+  transition:
+    background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    --m3-ripple-a var(--m3-ripple-fade-in) linear;
 }
 
 [data-slot="number-field-decrement"] {
@@ -583,11 +663,19 @@
 
 [data-slot="select-trigger"] {
   border-radius: var(--m3-pill-control) !important;
+  background-image: radial-gradient(
+    circle farthest-corner at 50% 50%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    transparent var(--m3-ripple-r)
+  );
   transition:
     border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
     border-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
     box-shadow var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
-    background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects);
+    background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-a var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r 0ms linear var(--m3-motion-fast-effects-duration);
 }
 
 [data-slot="select-trigger"]::before {
@@ -598,8 +686,17 @@
   border-radius: var(--m3-shape-md) !important;
 }
 
-[data-slot="select-trigger"]:not(:disabled):active {
+[data-slot="select-trigger"]:not(:disabled, [aria-disabled="true"], [data-disabled]):active {
   border-radius: var(--m3-shape-sm) !important;
+  --m3-ripple-r: 115%;
+  --m3-ripple-a: var(--m3-ripple-opacity);
+  transition:
+    border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    border-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    box-shadow var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    --m3-ripple-a var(--m3-ripple-fade-in) linear;
 }
 
 [data-slot="select-trigger"]:not(:disabled):is(:hover, :active) {
@@ -626,11 +723,19 @@
 [data-sidebar="menu-sub-button"],
 [data-slot="sidebar"] [role="option"] {
   border-radius: var(--m3-pill-row) !important;
+  background-image: radial-gradient(
+    circle farthest-corner at 50% 50%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    transparent var(--m3-ripple-r)
+  );
   transition:
     border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
     background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
     color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
-    box-shadow var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects);
+    box-shadow var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-a var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r 0ms linear var(--m3-motion-fast-effects-duration);
 }
 
 :is(
@@ -640,8 +745,17 @@
   [data-sidebar="menu-button"]:not([data-size="icon"]),
   [data-sidebar="menu-sub-button"],
   [data-slot="sidebar"] [role="option"]
-):not(:disabled):active {
+):not(:disabled, [aria-disabled="true"], [data-disabled]):not(:has(button:active)):active {
   border-radius: var(--m3-shape-md) !important;
+  --m3-ripple-r: 115%;
+  --m3-ripple-a: var(--m3-ripple-opacity);
+  transition:
+    border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    box-shadow var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    --m3-ripple-a var(--m3-ripple-fade-in) linear;
 }
 
 :is(
@@ -676,21 +790,55 @@
 
 [data-active-tab] {
   border-radius: var(--m3-pill-control) !important;
+  background-image: radial-gradient(
+    circle farthest-corner at 50% 50%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    transparent var(--m3-ripple-r)
+  );
   transition:
     border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
     background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
-    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects);
+    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-a var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r 0ms linear var(--m3-motion-fast-effects-duration);
 }
 
-[data-active-tab]:active {
+[data-active-tab]:not(:has(button:active)):active {
   border-radius: var(--m3-shape-sm) !important;
+  --m3-ripple-r: 115%;
+  --m3-ripple-a: var(--m3-ripple-opacity);
+  transition:
+    border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    --m3-ripple-a var(--m3-ripple-fade-in) linear;
 }
 
 [data-active-tab] button {
   border-radius: var(--m3-shape-full);
+  background-image: radial-gradient(
+    circle farthest-corner at 50% 50%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    transparent var(--m3-ripple-r)
+  );
   transition:
     background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
-    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects);
+    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-a var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r 0ms linear var(--m3-motion-fast-effects-duration);
+}
+
+[data-active-tab] button:not(:disabled, [aria-disabled="true"], [data-disabled]):active {
+  --m3-ripple-r: 115%;
+  --m3-ripple-a: var(--m3-ripple-opacity);
+  transition:
+    background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    --m3-ripple-a var(--m3-ripple-fade-in) linear;
 }
 
 [data-slot="project-monogram"],
@@ -718,15 +866,31 @@
 [data-timeline-row-kind="work"] button,
 [data-changed-files-group] button {
   border-radius: var(--m3-shape-md) !important;
+  background-image: radial-gradient(
+    circle farthest-corner at 50% 50%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    transparent var(--m3-ripple-r)
+  );
   transition:
     border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
     background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
-    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects);
+    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-a var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r 0ms linear var(--m3-motion-fast-effects-duration);
 }
 
-:is([data-timeline-row-kind="work"] button, [data-changed-files-group] button):not(:disabled):active {
+:is([data-timeline-row-kind="work"] button, [data-changed-files-group] button):not(:disabled, [aria-disabled="true"], [data-disabled]):active {
   border-radius: var(--m3-shape-sm) !important;
   scale: 1 !important;
+  --m3-ripple-r: 115%;
+  --m3-ripple-a: var(--m3-ripple-opacity);
+  transition:
+    border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    --m3-ripple-a var(--m3-ripple-fade-in) linear;
 }
 
 /* Composer shell, host, and main glass surface (steady CornerExtraLarge 28px; focus outline uses DefaultEffects) */
@@ -1018,10 +1182,18 @@
 [data-effort-row],
 [role="option"]:not([data-sidebar="menu-button"], [data-sidebar-row], [data-slot="sidebar"] [role="option"]) {
   border-radius: var(--m3-shape-sm) !important;
+  background-image: radial-gradient(
+    circle farthest-corner at 50% 50%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    transparent var(--m3-ripple-r)
+  );
   transition:
     border-radius var(--m3-motion-fast-spatial-duration) var(--m3-motion-fast-spatial),
     background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
-    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects);
+    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-a var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r 0ms linear var(--m3-motion-fast-effects-duration);
 }
 
 :is(
@@ -1038,6 +1210,28 @@
 ):is([data-highlighted], [data-checked], [data-selected], [data-active="true"], [aria-selected="true"], [aria-checked="true"]),
 [data-effort-row]:hover {
   border-radius: var(--m3-shape-md) !important;
+}
+
+:is(
+  [data-slot="menu-item"],
+  [data-slot="select-item"],
+  [data-slot="menu-radio-item"],
+  [data-slot="menu-checkbox-item"],
+  [data-slot="menu-sub-trigger"],
+  [data-slot="combobox-item"],
+  [data-slot="autocomplete-item"],
+  [data-slot="command-item"],
+  [data-effort-row],
+  [role="option"]:not([data-sidebar="menu-button"], [data-sidebar-row], [data-slot="sidebar"] [role="option"])
+):not(:disabled, [aria-disabled="true"], [data-disabled]):active {
+  --m3-ripple-r: 115%;
+  --m3-ripple-a: var(--m3-ripple-opacity);
+  transition:
+    border-radius var(--m3-motion-fast-spatial-duration) var(--m3-motion-fast-spatial),
+    background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
+    --m3-ripple-r var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    --m3-ripple-a var(--m3-ripple-fade-in) linear;
 }
 
 /* Cards, alerts, settings groups, and terminal drawer (ExpandedListTokens.kt: CornerLarge 16dp) */
@@ -1239,5 +1433,6 @@ svg.lucide {
     --m3-motion-fast-effects-duration: 0ms;
     --m3-motion-default-effects-duration: 0ms;
     --m3-motion-slow-effects-duration: 0ms;
+    --m3-ripple-fade-in: 0ms;
   }
 }
