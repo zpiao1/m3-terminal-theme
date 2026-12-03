@@ -12,6 +12,22 @@
   initial-value: 0%;
 }
 
+@property --m3-energy-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root:not(.dark) {
+  --m3-energy-aura-opacity: 16%;
+  --m3-overlay-shadow-alpha: 16%;
+}
+
+:root.dark, .dark {
+  --m3-energy-aura-opacity: 24%;
+  --m3-overlay-shadow-alpha: 42%;
+}
+
 :root {
   /* Master T3 Code radius and drawer motion tokens */
   --radius: 1rem;
@@ -57,6 +73,88 @@
   /* M3 Expressive bounded ripple tokens (androidx RippleAnimation.kt: 75ms fade-in, ~225ms expand, ~150ms fade-out) */
   --m3-ripple-fade-in: 75ms;
   --m3-ripple-opacity: 14%;
+  --m3-ripple-color: color-mix(in oklch, currentColor 76%, var(--m3-energy-2));
+}
+
+/* Google AI-era "Energy" & smooth organic motion keyframes */
+@keyframes m3-energy-orbit {
+  0% {
+    --m3-energy-angle: 0deg;
+  }
+  100% {
+    --m3-energy-angle: 360deg;
+  }
+}
+
+@keyframes m3-energy-breathe {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--m3-energy-2) 20%, transparent),
+      0 0 16px -3px color-mix(in oklch, var(--m3-energy-glow) var(--m3-energy-aura-opacity), transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--m3-energy-2) 34%, transparent),
+      0 0 24px -1px color-mix(in oklch, var(--m3-energy-glow) calc(var(--m3-energy-aura-opacity) + 8%), transparent),
+      0 6px 28px -6px color-mix(in oklch, var(--m3-energy-1) 20%, transparent);
+  }
+}
+
+@keyframes m3-energy-ribbon {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes m3-skeleton-shimmer {
+  0% {
+    background-position: 180% 0;
+  }
+  100% {
+    background-position: -80% 0;
+  }
+}
+
+@keyframes live-tool-shine {
+  0% {
+    background-position: -7rem 0, 0 0;
+  }
+  to {
+    background-position: calc(100% + 7rem) 0, 0 0;
+  }
+}
+
+@keyframes status-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.48;
+  }
+}
+
+@keyframes status-ping {
+  0% {
+    opacity: 0.85;
+    scale: 0.75;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  65%, to {
+    opacity: 0;
+    scale: 2.15;
+  }
+}
+
+@keyframes skeleton {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
 }
 
 /* Interactive buttons, triggers, toggles, composer controls, and toolbar controls.
@@ -125,10 +223,11 @@
 )) {
   border-radius: var(--m3-btn-radius, var(--m3-pill-control)) !important;
   font-weight: 550;
+  --m3-ripple-color: color-mix(in oklch, currentColor 76%, var(--m3-energy-2));
   background-image: radial-gradient(
     circle farthest-corner at 50% 50%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
     transparent var(--m3-ripple-r)
   );
   transition:
@@ -529,10 +628,11 @@
 
 [data-slot="popover-popup"] [role="radiogroup"]:not(:has([data-effort-row])) > button[role="radio"] {
   border-radius: var(--m3-shape-sm) !important;
+  --m3-ripple-color: color-mix(in oklch, currentColor 76%, var(--m3-energy-2));
   background-image: radial-gradient(
     circle farthest-corner at 50% 50%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
     transparent var(--m3-ripple-r)
   );
   transition:
@@ -628,10 +728,11 @@
 
 [data-slot="number-field-decrement"],
 [data-slot="number-field-increment"] {
+  --m3-ripple-color: color-mix(in oklch, currentColor 76%, var(--m3-energy-2));
   background-image: radial-gradient(
     circle farthest-corner at 50% 50%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
     transparent var(--m3-ripple-r)
   );
   transition:
@@ -663,10 +764,11 @@
 
 [data-slot="select-trigger"] {
   border-radius: var(--m3-pill-control) !important;
+  --m3-ripple-color: color-mix(in oklch, currentColor 76%, var(--m3-energy-2));
   background-image: radial-gradient(
     circle farthest-corner at 50% 50%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
     transparent var(--m3-ripple-r)
   );
   transition:
@@ -723,10 +825,11 @@
 [data-sidebar="menu-sub-button"],
 [data-slot="sidebar"] [role="option"] {
   border-radius: var(--m3-pill-row) !important;
+  --m3-ripple-color: color-mix(in oklch, currentColor 76%, var(--m3-energy-2));
   background-image: radial-gradient(
     circle farthest-corner at 50% 50%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
     transparent var(--m3-ripple-r)
   );
   transition:
@@ -767,6 +870,20 @@
   [data-slot="sidebar"] [role="option"]
 ):is([aria-current="page"], [data-active="true"]) {
   font-weight: 600;
+  font-variation-settings: "GRAD" 38, "ROND" 100;
+  background-image:
+    radial-gradient(
+      circle farthest-corner at 50% 50%,
+      color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) 0%,
+      color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+      transparent var(--m3-ripple-r)
+    ),
+    linear-gradient(
+      105deg in oklch,
+      color-mix(in oklch, var(--m3-energy-1) 11%, transparent) 0%,
+      color-mix(in oklch, var(--m3-energy-2) 15%, transparent) 52%,
+      color-mix(in oklch, var(--m3-energy-3) 9%, transparent) 100%
+    );
 }
 
 [data-slot="sidebar"][data-collapsible="icon"][data-state="collapsed"] [data-sidebar="menu-button"] {
@@ -790,12 +907,20 @@
 
 [data-active-tab] {
   border-radius: var(--m3-pill-control) !important;
-  background-image: radial-gradient(
-    circle farthest-corner at 50% 50%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
-    transparent var(--m3-ripple-r)
-  );
+  --m3-ripple-color: color-mix(in oklch, currentColor 76%, var(--m3-energy-2));
+  background-image:
+    radial-gradient(
+      circle farthest-corner at 50% 50%,
+      color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) 0%,
+      color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+      transparent var(--m3-ripple-r)
+    ),
+    linear-gradient(
+      120deg in oklch,
+      color-mix(in oklch, var(--m3-energy-1) 12%, transparent) 0%,
+      color-mix(in oklch, var(--m3-energy-2) 16%, transparent) 55%,
+      color-mix(in oklch, var(--m3-energy-3) 10%, transparent) 100%
+    );
   transition:
     border-radius var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
     background-color var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects),
@@ -818,10 +943,11 @@
 
 [data-active-tab] button {
   border-radius: var(--m3-shape-full);
+  --m3-ripple-color: color-mix(in oklch, currentColor 76%, var(--m3-energy-2));
   background-image: radial-gradient(
     circle farthest-corner at 50% 50%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
     transparent var(--m3-ripple-r)
   );
   transition:
@@ -852,6 +978,36 @@
   font-variation-settings: "opsz" 24, "wght" 580, "ROND" 100;
 }
 
+[data-chat-header]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1.5px;
+  pointer-events: none;
+  opacity: 0;
+  background-image: linear-gradient(
+    90deg in oklch,
+    transparent 0%,
+    var(--m3-energy-1) 18%,
+    var(--m3-energy-2) 50%,
+    var(--m3-energy-3) 82%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  transition: opacity var(--m3-motion-slow-effects-duration) var(--m3-motion-slow-effects);
+}
+
+:is([data-chat-column], [data-side-chat-pane]):has(
+  .live-tool-shine,
+  .live-activity-focus,
+  .chat-markdown[data-streaming],
+  [data-thread-now-line][role="status"]
+) [data-chat-header]::after {
+  opacity: 1;
+  animation: 3.6s linear infinite m3-energy-ribbon;
+}
+
 [data-workspace-area="conversation"],
 .messages-timeline-scroll {
   scroll-behavior: smooth;
@@ -860,16 +1016,25 @@
 [data-user-message-bubble] {
   border-radius: 26px 26px 6px 26px !important;
   border-color: transparent !important;
-  box-shadow: 0 1px 3px color-mix(in oklab, var(--m3-primary) 14%, transparent);
+  background-image: linear-gradient(
+    135deg in oklch,
+    color-mix(in oklch, var(--m3-primary-container) 90%, var(--m3-energy-2)) 0%,
+    var(--m3-primary-container) 58%,
+    color-mix(in oklch, var(--m3-primary-container) 88%, var(--m3-energy-3)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--m3-energy-2) 20%, transparent),
+    0 1px 3px color-mix(in oklab, var(--m3-primary) 14%, transparent);
 }
 
 [data-timeline-row-kind="work"] button,
 [data-changed-files-group] button {
   border-radius: var(--m3-shape-md) !important;
+  --m3-ripple-color: color-mix(in oklch, currentColor 76%, var(--m3-energy-2));
   background-image: radial-gradient(
     circle farthest-corner at 50% 50%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
     transparent var(--m3-ripple-r)
   );
   transition:
@@ -893,7 +1058,7 @@
     --m3-ripple-a var(--m3-ripple-fade-in) linear;
 }
 
-/* Composer shell, host, and main glass surface (steady CornerExtraLarge 28px; focus outline uses DefaultEffects) */
+/* Composer shell, host, and main glass surface (steady CornerExtraLarge 28px; 3-state Borealis Energy aura) */
 [data-slot="composer-shell"],
 [data-slot="composer-shell"]::before,
 [data-slot="composer-host"],
@@ -908,22 +1073,121 @@
     background-color var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects);
 }
 
-[data-slot="composer-host"]:focus-within {
-  border-color: color-mix(in oklab, var(--m3-primary) 55%, transparent);
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--m3-primary) 48%, transparent);
+[data-slot="composer-host"]::after,
+[data-chat-composer-main-surface]::after {
+  transition:
+    opacity var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects),
+    border-color var(--m3-motion-default-effects-duration) var(--m3-motion-default-effects);
+}
+
+:is(
+  [data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"], .ultrathink-frame)),
+  [data-slot="composer-host"]:has([data-composer-banner-surface="attached"]) [data-chat-composer-main-surface]:not(.ultrathink-frame)
+):focus-within {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--m3-energy-2) 22%, transparent),
+    0 0 18px -2px color-mix(in oklch, var(--m3-energy-glow) var(--m3-energy-aura-opacity), transparent),
+    0 4px 24px -6px color-mix(in oklch, var(--m3-energy-1) 18%, transparent);
+}
+
+:is(
+  [data-slot="composer-host"]:not(:has(.ultrathink-frame)),
+  [data-chat-composer-main-surface]
+):not(.ultrathink-frame):focus-within::after,
+:is([data-chat-column], [data-side-chat-pane]):has(
+  .live-tool-shine,
+  .live-activity-focus,
+  .chat-markdown[data-streaming],
+  [data-thread-now-line][role="status"]
+) :is(
+  [data-slot="composer-host"]:not(:has(.ultrathink-frame)),
+  [data-chat-composer-main-surface]
+):not(.ultrathink-frame)::after {
+  border: 0 !important;
+  box-shadow: none;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--m3-energy-angle) in oklch,
+    var(--m3-energy-1) 0%,
+    var(--m3-energy-2) 26%,
+    var(--m3-energy-3) 56%,
+    var(--m3-energy-2) 82%,
+    var(--m3-energy-1) 100%
+  ) border-box;
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  mask-clip: content-box, border-box;
+  -webkit-mask-origin: content-box, border-box;
+  mask-origin: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: 10s linear infinite m3-energy-orbit;
+}
+
+:is([data-chat-column], [data-side-chat-pane]):has(
+  .live-tool-shine,
+  .live-activity-focus,
+  .chat-markdown[data-streaming],
+  [data-thread-now-line][role="status"]
+) :is(
+  [data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"], .ultrathink-frame)),
+  [data-slot="composer-host"]:has([data-composer-banner-surface="attached"]) [data-chat-composer-main-surface]:not(.ultrathink-frame)
+) {
+  animation: 3.6s ease-in-out infinite m3-energy-breathe;
+}
+
+:is([data-chat-column], [data-side-chat-pane]):has(
+  .live-tool-shine,
+  .live-activity-focus,
+  .chat-markdown[data-streaming],
+  [data-thread-now-line][role="status"]
+) :is(
+  [data-slot="composer-host"]:not(:has(.ultrathink-frame)),
+  [data-chat-composer-main-surface]
+):not(.ultrathink-frame)::after {
+  padding: 2px;
+  animation-duration: 4.8s;
+}
+
+.ultrathink-frame::before {
+  background-image: conic-gradient(
+    from var(--m3-energy-angle) in oklch,
+    var(--m3-energy-1) 0%,
+    var(--m3-energy-2) 28%,
+    var(--m3-energy-3) 58%,
+    var(--m3-energy-2) 84%,
+    var(--m3-energy-1) 100%
+  ) !important;
+  background-size: 100% 100% !important;
+  filter: saturate(1.06) !important;
+  animation: 4s linear infinite m3-energy-orbit;
 }
 
 .composer-tiptap {
   caret-color: var(--m3-primary);
 }
 
-/* Markdown typography and blocks */
+/* Markdown typography, streaming glide, and blocks */
 .chat-markdown h1,
 .chat-markdown h2,
 .chat-markdown h3 {
   letter-spacing: -0.02em;
+}
+
+.chat-markdown h1 {
+  font-weight: 640;
+  font-variation-settings: "opsz" 32, "wght" 640, "ROND" 100;
+}
+
+.chat-markdown h2 {
   font-weight: 620;
   font-variation-settings: "opsz" 28, "wght" 620, "ROND" 100;
+}
+
+.chat-markdown h3 {
+  font-weight: 600;
+  font-variation-settings: "opsz" 22, "wght" 600, "ROND" 100;
 }
 
 .chat-markdown a {
@@ -932,15 +1196,39 @@
 }
 
 .chat-markdown blockquote {
-  border-left: 3px solid var(--m3-tertiary);
+  border-left: none;
   border-radius: 0 12px 12px 0;
   background-color: color-mix(in oklab, var(--m3-surface-container) 65%, transparent);
+  background-image: linear-gradient(to bottom in oklch, var(--m3-energy-1), var(--m3-energy-2), var(--m3-energy-3));
+  background-size: 3px 100%;
+  background-position: left top;
+  background-repeat: no-repeat;
   padding-block: 0.4rem;
-  padding-inline: 0.85rem;
+  padding-inline: 1rem 0.85rem;
 }
 
 .chat-markdown-codeblock {
   border-radius: var(--m3-shape-lg-inc) !important;
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--m3-energy-2) 10%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-markdown[data-streaming] > *,
+  .chat-markdown[data-streaming] .chat-markdown-shiki,
+  .chat-markdown[data-streaming] .chat-markdown-mermaid {
+    transition:
+      opacity var(--m3-motion-slow-effects-duration) var(--m3-motion-slow-effects),
+      translate var(--m3-motion-slow-effects-duration) var(--m3-motion-slow-effects);
+  }
+
+  @starting-style {
+    .chat-markdown[data-streaming] > *,
+    .chat-markdown[data-streaming] .chat-markdown-shiki,
+    .chat-markdown[data-streaming] .chat-markdown-mermaid {
+      opacity: 0;
+      translate: 0 3px;
+    }
+  }
 }
 
 /* Dialogs, alert dialogs, & command palette (DialogTokens.kt: 28dp container, DefaultSpatial enter / FastEffects exit) */
@@ -1073,6 +1361,19 @@
   border-radius: inherit !important;
 }
 
+:is(
+  [data-slot="dialog-popup"]:not(.rounded-none),
+  [data-slot="alert-dialog-popup"],
+  [data-slot="command-dialog-popup"],
+  [data-slot="popover-popup"]:not(.rounded-none),
+  [data-slot="menu-popup"],
+  [data-slot="select-popup"]
+) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--m3-energy-2) 14%, transparent),
+    0 14px 36px -12px color-mix(in oklab, black var(--m3-overlay-shadow-alpha), transparent);
+}
+
 /* App panels (sidebar, header inset, inline right panel, & terminal drawer), collapsibles, sheets, and toasts:
  * keep close/exit durations on T3 Code's --panel-animation-duration so JS presence timers never clip unmounts,
  * and give the inline right panel full M3 Expressive DefaultSpatial (434ms) expansion + surface glide on open. */
@@ -1182,10 +1483,11 @@
 [data-effort-row],
 [role="option"]:not([data-sidebar="menu-button"], [data-sidebar-row], [data-slot="sidebar"] [role="option"]) {
   border-radius: var(--m3-shape-sm) !important;
+  --m3-ripple-color: color-mix(in oklch, currentColor 76%, var(--m3-energy-2));
   background-image: radial-gradient(
     circle farthest-corner at 50% 50%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) 0%,
-    color-mix(in oklab, currentColor var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) 0%,
+    color-mix(in oklab, var(--m3-ripple-color) var(--m3-ripple-a), transparent) calc(var(--m3-ripple-r) - 14%),
     transparent var(--m3-ripple-r)
   );
   transition:
@@ -1380,6 +1682,98 @@
   transition: opacity var(--m3-motion-fast-effects-duration) var(--m3-motion-fast-effects);
 }
 
+/* Google "Spectrum Shift" live AI shimmer, progress ribbon, and skeleton sheen */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .live-tool-shine {
+    background-image:
+      linear-gradient(
+        to right in oklch,
+        transparent 0%,
+        color-mix(in oklch, var(--m3-energy-3) 65%, transparent) 22%,
+        var(--m3-energy-1) 58%,
+        var(--m3-energy-2) 86%,
+        transparent 100%
+      ),
+      linear-gradient(var(--contrast-secondary-label), var(--contrast-secondary-label));
+    background-size: 7rem 100%, 100% 100%;
+    animation: 2.4s cubic-bezier(0.35, 0, 0.25, 1) infinite live-tool-shine;
+    animation-play-state: var(--visible-animation-state, paused);
+  }
+
+  .live-activity-focus {
+    --live-activity-focus-width: 6.5rem;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      rgba(0, 0, 0, 0.14) 1.3rem,
+      rgba(0, 0, 0, 0.65) 3.1rem,
+      black 4.65rem,
+      rgba(0, 0, 0, 0.8) 5.55rem,
+      rgba(0, 0, 0, 0.18) 6.15rem,
+      transparent var(--live-activity-focus-width),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      rgba(0, 0, 0, 0.14) 1.3rem,
+      rgba(0, 0, 0, 0.65) 3.1rem,
+      black 4.65rem,
+      rgba(0, 0, 0, 0.8) 5.55rem,
+      rgba(0, 0, 0, 0.18) 6.15rem,
+      transparent var(--live-activity-focus-width),
+      transparent 100%
+    );
+    animation: 2.4s cubic-bezier(0.35, 0, 0.25, 1) infinite live-activity-focus;
+    animation-play-state: var(--visible-animation-state, paused);
+  }
+
+  .live-activity-focus-counter {
+    animation: 2.4s cubic-bezier(0.35, 0, 0.25, 1) infinite live-activity-focus-counter;
+    animation-play-state: var(--visible-animation-state, paused);
+  }
+
+  .live-activity-focus .live-activity-focus-aligned {
+    background-image: linear-gradient(
+      90deg in oklch,
+      var(--m3-energy-3) 0%,
+      var(--m3-energy-1) 52%,
+      var(--m3-energy-2) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .preview-loading-progress[data-loading="true"] {
+    background-image: linear-gradient(
+      90deg in oklch,
+      var(--m3-energy-1) 0%,
+      var(--m3-energy-2) 35%,
+      var(--m3-energy-3) 70%,
+      var(--m3-energy-1) 100%
+    );
+    background-size: 200% 100%;
+    box-shadow: 0 0 8px 1px color-mix(in oklch, var(--m3-energy-glow) 55%, transparent);
+    animation:
+      5.3s cubic-bezier(0.1, 0.5, 0.2, 1) forwards preview-loading-progress,
+      1.8s linear infinite m3-energy-ribbon;
+  }
+
+  [class*="animate-skeleton"] {
+    background-image: linear-gradient(
+      105deg in oklch,
+      transparent 22%,
+      color-mix(in oklch, var(--m3-energy-2) 14%, transparent) 50%,
+      transparent 78%
+    );
+    background-size: 240% 100%;
+    animation:
+      2.4s ease-in-out infinite skeleton,
+      2.2s ease-in-out infinite m3-skeleton-shimmer;
+  }
+}
+
 /* Icons and text selection */
 svg.lucide {
   stroke-linecap: round;
@@ -1434,5 +1828,25 @@ svg.lucide {
     --m3-motion-default-effects-duration: 0ms;
     --m3-motion-slow-effects-duration: 0ms;
     --m3-ripple-fade-in: 0ms;
+  }
+
+  [data-slot="composer-host"]::after,
+  [data-chat-composer-main-surface]::after,
+  .ultrathink-frame::before {
+    --m3-energy-angle: 135deg;
+  }
+
+  [data-slot="composer-host"],
+  [data-chat-composer-main-surface],
+  [data-slot="composer-host"]::after,
+  [data-chat-composer-main-surface]::after,
+  .ultrathink-frame::before,
+  [data-chat-header]::after,
+  .live-tool-shine,
+  .live-activity-focus,
+  .live-activity-focus-counter,
+  .preview-loading-progress[data-loading="true"],
+  [class*="animate-skeleton"] {
+    animation: none !important;
   }
 }

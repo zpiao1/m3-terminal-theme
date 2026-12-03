@@ -7,9 +7,11 @@
 use std::fmt::Write;
 use std::path::Path;
 
+use material_colors::color::Rgb;
+use material_colors::hct::Hct;
 use serde_json::{Map, Value, json};
 
-use crate::palette::{Colors, Palette};
+use crate::palette::{Colors, Palette, hexcolor, rgb};
 
 use super::{Result, mix, to_json, write_if_changed};
 
@@ -111,19 +113,59 @@ fn roles(c: &Colors, dark: bool) -> Map<String, Value> {
     entries.into_iter().map(|(k, v)| (k.to_string(), Value::String(v))).collect()
 }
 
-fn format_vars(out: &mut String, selector: &str, c: &Colors) {
+/// Shift hue into a luminous neighbor spectrum as brightness rises (Google 2026 "Energizing Colors").
+fn hue_shift_luminous(hue: f64) -> f64 {
+    let h = hue.rem_euclid(360.0);
+    if (40.0..185.0).contains(&h) { (h + 28.0).rem_euclid(360.0) } else { (h - 34.0).rem_euclid(360.0) }
+}
+
+fn hct_from_hex(hex: &str) -> Hct {
+    let [r, g, b] = rgb(hex);
+    Hct::new(Rgb::new(r, g, b))
+}
+
+/// Derive AI-era hue-shifted Energy gradient tokens anchored to the scheme's primary and tertiary hues.
+fn energy_tokens(c: &Colors, dark: bool) -> [(&'static str, String); 4] {
+    let primary = hct_from_hex(&c["primary"]);
+    let tertiary = hct_from_hex(&c["tertiary"]);
+    let (p_h, p_c) = (primary.get_hue(), primary.get_chroma());
+    let (t_h, t_c) = (tertiary.get_hue(), tertiary.get_chroma());
+    let shifted_h = hue_shift_luminous(p_h);
+    let to_hex = |h, ch, t| hexcolor(Rgb::from(Hct::from(h, ch, t)));
+
+    if dark {
+        [
+            ("--m3-energy-1", to_hex(p_h, p_c.clamp(48.0, 88.0), 82.0)),
+            ("--m3-energy-2", to_hex(shifted_h, (p_c * 1.25).clamp(58.0, 96.0), 89.0)),
+            ("--m3-energy-3", to_hex(t_h, t_c.clamp(52.0, 90.0), 84.0)),
+            ("--m3-energy-glow", to_hex(shifted_h, (p_c * 1.15).clamp(50.0, 84.0), 74.0)),
+        ]
+    } else {
+        [
+            ("--m3-energy-1", to_hex(p_h, p_c.clamp(54.0, 90.0), 50.0)),
+            ("--m3-energy-2", to_hex(shifted_h, (p_c * 1.25).clamp(62.0, 96.0), 58.0)),
+            ("--m3-energy-3", to_hex(t_h, t_c.clamp(54.0, 90.0), 52.0)),
+            ("--m3-energy-glow", to_hex(shifted_h, (p_c * 1.15).clamp(54.0, 86.0), 64.0)),
+        ]
+    }
+}
+
+fn format_vars(out: &mut String, selector: &str, c: &Colors, dark: bool) {
     let _ = writeln!(out, "{selector} {{");
     for (var, role) in CSS_VARS {
         let _ = writeln!(out, "  {var}: {};", c[role]);
+    }
+    for (var, hex) in energy_tokens(c, dark) {
+        let _ = writeln!(out, "  {var}: {hex};");
     }
     out.push_str("}\n\n");
 }
 
 fn theme_css(pal: &Palette) -> String {
     let mut css = String::new();
-    format_vars(&mut css, ":root:not(.dark)", &pal.light);
+    format_vars(&mut css, ":root:not(.dark)", &pal.light, false);
     // `:root.dark` matches Tailwind's `:root:is(.dark, .dark *)` (0,2,0) specificity in T3 Code.
-    format_vars(&mut css, ":root.dark, .dark", &pal.dark);
+    format_vars(&mut css, ":root.dark, .dark", &pal.dark, true);
     css.push_str(&EXPRESSIVE_CSS.replace("\r\n", "\n"));
     css
 }
@@ -147,4 +189,50 @@ pub fn write_theme(pal: &Palette, themes_dir: &Path) -> Result<bool> {
     }
     let path = themes_dir.join(format!("{THEME_ID}.json"));
     write_if_changed(&path, &(to_json(&theme_json(pal), 2) + "\n"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::palette::from_source;
+
+    fn is_hex6(s: &str) -> bool {
+        s.len() == 7 && s.starts_with('#') && s[1..].bytes().all(|b| b.is_ascii_hexdigit())
+    }
+
+    #[test]
+    fn hue_shift_luminous_rotates_toward_neighboring_spectrums() {
+        assert!((hue_shift_luminous(20.0) - 346.0).abs() < 1e-6);
+        assert!((hue_shift_luminous(55.0) - 83.0).abs() < 1e-6);
+        assert!((hue_shift_luminous(142.0) - 170.0).abs() < 1e-6);
+        assert!((hue_shift_luminous(255.0) - 221.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn energy_tokens_are_valid_hue_shifted_and_brighter_at_peak() {
+        for source in [0x328D82, 0xCB2017, 0x2D76A5, 0xAE5F42, 0x4285F4, 0x808080] {
+            let pal = from_source(Rgb::from_u32(source));
+            for dark in [true, false] {
+                let tokens = energy_tokens(pal.mode(dark), dark);
+                for (name, hex) in &tokens {
+                    assert!(is_hex6(hex), "{source:06X} dark={dark} {name}={hex}");
+                }
+                let e1 = hct_from_hex(&tokens[0].1);
+                let e2 = hct_from_hex(&tokens[1].1);
+                let hue_diff = (e1.get_hue() - e2.get_hue()).abs();
+                let circular_diff = hue_diff.min(360.0 - hue_diff);
+                assert!(
+                    circular_diff > 10.0,
+                    "{source:06X} dark={dark} expected distinct hue shift, got {:.2}",
+                    circular_diff
+                );
+                assert!(
+                    e2.get_tone() > e1.get_tone(),
+                    "{source:06X} dark={dark} expected energy-2 tone ({:.2}) > energy-1 tone ({:.2})",
+                    e2.get_tone(),
+                    e1.get_tone()
+                );
+            }
+        }
+    }
 }

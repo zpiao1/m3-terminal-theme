@@ -268,7 +268,10 @@ fn t3_code_theme() {
         }
 
         let css = v["css"].as_str().expect("css string");
-        assert!(!css.is_empty() && css.len() < 62_000, "css len={}", css.len());
+        assert!(!css.is_empty() && css.len() < 80_000, "css len={}", css.len());
+        for token in ["--m3-energy-1:", "--m3-energy-2:", "--m3-energy-3:", "--m3-energy-glow:"] {
+            assert_eq!(css.matches(token).count(), 2, "{source:06X} expected light+dark {token}");
+        }
         let css_lower = css.to_ascii_lowercase();
         assert!(!css.contains('\\'), "css contains backslash");
         for forbidden in ["@import", "url(", "image-set(", "src("] {
