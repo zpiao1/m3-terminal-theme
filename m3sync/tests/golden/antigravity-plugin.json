@@ -1,0 +1,7 @@
+{
+  "name": "m3-theme",
+  "displayName": "Material 3 Expressive",
+  "description": "Dynamic Material 3 Expressive UI theme synced from the Windows accent color by m3sync.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg"
+}

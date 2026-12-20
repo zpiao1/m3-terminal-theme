@@ -1,0 +1,57 @@
+{
+  "id": "material-3-expressive-light",
+  "label": "Material 3 Expressive",
+  "mode": "light",
+  "seeds": {
+    "background": "#E3FFFE",
+    "foreground": "#003939",
+    "primary": "#006B61",
+    "primaryForeground": "#E2FFF9",
+    "codeForeground": "#7D5800",
+    "sidebar": "#D3FBFA",
+    "card": "#C8F7F5",
+    "homeGlow": "#006B6126",
+    "border": "#80BDBB99",
+    "cardBorder": "#80BDBBB8",
+    "link": "#006B61",
+    "success": "#00723F",
+    "warning": "#716300",
+    "error": "#AC3434",
+    "sidebarStrong": "#C8F7F5",
+    "cardStrong": "#BCF2F1",
+    "borderStrong": "#488484CC",
+    "cardBorderStrong": "#488484E6"
+  },
+  "syntax": {
+    "comment": "#488484",
+    "punctuation": "#2A6868",
+    "property": "#0068A0",
+    "deleted": "#AC3434",
+    "inserted": "#00723F",
+    "tag": "#AE3E00",
+    "constant": "#716300",
+    "number": "#716300",
+    "string": "#00723F",
+    "attrName": "#7D5800",
+    "builtin": "#006F6C",
+    "operator": "#2A6868",
+    "variable": "#715C2F",
+    "attrValue": "#00723F",
+    "keyword": "#8349AB",
+    "function": "#006B61",
+    "className": "#006F6C",
+    "regex": "#872E00"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-light.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-light.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

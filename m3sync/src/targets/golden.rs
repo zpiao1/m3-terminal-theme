@@ -44,7 +44,12 @@ fn palettes() {
 fn statusline_powershell_and_cmd() {
     let pal = from_source(Rgb::from_u32(SOURCES[0]));
     let dir = scratch("files");
-    let targets = Targets { out_dir: dir.clone(), terminal_settings: vec![], t3_themes_dir: dir.join("no-t3") };
+    let targets = Targets {
+        out_dir: dir.clone(),
+        terminal_settings: vec![],
+        t3_themes_dir: dir.join("no-t3"),
+        antigravity_plugins_dir: dir.join("no-antigravity"),
+    };
     for dark in [true, false] {
         let mode = if dark { "dark" } else { "light" };
         let header = format!("# header ({mode})");
@@ -222,6 +227,10 @@ fn is_hex6(s: &str) -> bool {
     s.len() == 7 && s.starts_with('#') && s[1..].bytes().all(|b| b.is_ascii_hexdigit())
 }
 
+fn is_hex8(s: &str) -> bool {
+    s.len() == 9 && s.starts_with('#') && s[1..].bytes().all(|b| b.is_ascii_hexdigit())
+}
+
 #[test]
 fn t3_code_theme() {
     let dir = scratch("t3");
@@ -282,6 +291,196 @@ fn t3_code_theme() {
                 !(decl.contains("transition") && decl.contains("!important")),
                 "transition rule must not use !important: {decl}"
             );
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+const AGY_RESERVED_LABELS: [&str; 17] = [
+    "Default",
+    "Catppuccin",
+    "Everforest",
+    "Gruvbox Material",
+    "Default Light",
+    "Legacy Light",
+    "One Light",
+    "Solarized Light",
+    "Default Dark",
+    "Legacy Dark",
+    "Dracula",
+    "Monokai",
+    "Nord",
+    "One Dark Pro",
+    "Solarized Dark",
+    "Tokyo Night",
+    "Vesper",
+];
+
+const AGY_CORE_SEEDS: [&str; 5] = ["background", "foreground", "primary", "primaryForeground", "codeForeground"];
+
+const AGY_EXTRA_SEEDS: [&str; 13] = [
+    "sidebar",
+    "card",
+    "homeGlow",
+    "border",
+    "cardBorder",
+    "link",
+    "success",
+    "warning",
+    "error",
+    "sidebarStrong",
+    "cardStrong",
+    "borderStrong",
+    "cardBorderStrong",
+];
+
+const AGY_ALPHA_SEEDS: [&str; 5] = ["homeGlow", "border", "cardBorder", "borderStrong", "cardBorderStrong"];
+
+const AGY_SYNTAX_TOKENS: [&str; 18] = [
+    "comment",
+    "punctuation",
+    "property",
+    "deleted",
+    "inserted",
+    "tag",
+    "constant",
+    "number",
+    "string",
+    "attrName",
+    "builtin",
+    "operator",
+    "variable",
+    "attrValue",
+    "keyword",
+    "function",
+    "className",
+    "regex",
+];
+
+fn assert_valid_svg(label: &str, svg: &str) {
+    assert!(svg.len() <= 512 * 1024, "{label} exceeds 512 KiB ({} bytes)", svg.len());
+    assert!(svg.starts_with("<svg xmlns=\"http://www.w3.org/2000/svg\""), "{label} missing xmlns root");
+    assert!(svg.ends_with("</svg>\n"), "{label} must end with </svg>\\n");
+    assert!(!svg.contains('\r'), "{label} contains CR");
+    let lower = svg.to_ascii_lowercase();
+    for forbidden in ["<!doctype", "<script", "<fegaussianblur"] {
+        assert!(!lower.contains(forbidden), "{label} contains forbidden {forbidden}");
+    }
+    assert!(!svg.contains('{') && !svg.contains('}'), "{label} contains uninterpolated brace");
+}
+
+#[test]
+fn antigravity_theme() {
+    let dir = scratch("antigravity");
+    let missing = dir.join("absent-plugins");
+    let pal0 = from_source(Rgb::from_u32(SOURCES[0]));
+    assert_eq!(antigravity::write_theme(&pal0, &missing), Ok(false));
+    assert!(!missing.exists(), "missing plugins dir must not be created");
+
+    let plugins_dir = dir.join("plugins");
+    std::fs::create_dir_all(&plugins_dir).unwrap();
+    assert_eq!(antigravity::write_theme(&pal0, &plugins_dir), Ok(true));
+
+    let root = plugins_dir.join(antigravity::PLUGIN_DIR);
+    let expected_files = [
+        "plugin.json",
+        "assets/logo.svg",
+        "assets/home-dark.svg",
+        "assets/home-light.svg",
+        "assets/chat-dark.svg",
+        "assets/chat-light.svg",
+        "themes/material-3-expressive-dark.json",
+        "themes/material-3-expressive-light.json",
+    ];
+    for rel in expected_files {
+        assert!(root.join(rel).is_file(), "missing {rel}");
+    }
+
+    check("antigravity-plugin.json", &std::fs::read_to_string(root.join("plugin.json")).unwrap());
+    check(
+        "antigravity-dark.json",
+        &std::fs::read_to_string(root.join(format!("themes/{}.json", antigravity::DARK_ID))).unwrap(),
+    );
+    check(
+        "antigravity-light.json",
+        &std::fs::read_to_string(root.join(format!("themes/{}.json", antigravity::LIGHT_ID))).unwrap(),
+    );
+    assert_eq!(antigravity::write_theme(&pal0, &plugins_dir), Ok(false), "rewrite with no change");
+
+    assert!(!AGY_RESERVED_LABELS.contains(&antigravity::THEME_LABEL), "label must not be reserved");
+
+    for source in SOURCES {
+        let pal = from_source(Rgb::from_u32(source));
+        assert_valid_svg(&format!("{source:06X} logo"), &antigravity::logo_svg(&pal));
+
+        for dark in [true, false] {
+            let mode = if dark { "dark" } else { "light" };
+            let v = antigravity::theme_json(&pal, dark);
+            let serialized = to_json(&v, 2) + "\n";
+            assert!(serialized.len() <= 65_536, "{source:06X} {mode} json len={}", serialized.len());
+            assert_eq!(v["id"], if dark { antigravity::DARK_ID } else { antigravity::LIGHT_ID });
+            assert_eq!(v["label"], antigravity::THEME_LABEL);
+            assert_eq!(v["mode"], mode);
+
+            let seeds = v["seeds"].as_object().expect("seeds object");
+            assert_eq!(seeds.len(), AGY_CORE_SEEDS.len() + AGY_EXTRA_SEEDS.len());
+            for key in AGY_CORE_SEEDS {
+                let hex = seeds.get(key).and_then(Value::as_str).expect("core seed hex");
+                assert!(is_hex6(hex), "{source:06X} {mode} core seed {key}={hex} not #RRGGBB");
+            }
+            for key in AGY_EXTRA_SEEDS {
+                let hex = seeds.get(key).and_then(Value::as_str).expect("extra seed hex");
+                assert!(is_hex6(hex) || is_hex8(hex), "{source:06X} {mode} extra seed {key}={hex} not #RRGGBB(AA)");
+            }
+            for key in AGY_ALPHA_SEEDS {
+                let hex = seeds[key].as_str().unwrap();
+                assert!(is_hex8(hex), "{source:06X} {mode} alpha seed {key}={hex} not #RRGGBBAA");
+            }
+
+            let syntax = v["syntax"].as_object().expect("syntax object");
+            assert_eq!(syntax.len(), AGY_SYNTAX_TOKENS.len());
+            for key in AGY_SYNTAX_TOKENS {
+                let hex = syntax.get(key).and_then(Value::as_str).expect("syntax hex");
+                assert!(is_hex6(hex), "{source:06X} {mode} syntax.{key}={hex} not #RRGGBB");
+            }
+
+            let surfaces = [
+                ("background", seeds["background"].as_str().unwrap()),
+                ("card", seeds["card"].as_str().unwrap()),
+                ("cardStrong", seeds["cardStrong"].as_str().unwrap()),
+            ];
+            let fg = seeds["foreground"].as_str().unwrap();
+            let pri = seeds["primary"].as_str().unwrap();
+            let pri_fg = seeds["primaryForeground"].as_str().unwrap();
+            let pri_ratio = wcag_contrast(pri_fg, pri);
+            assert!(pri_ratio >= 4.5, "{source:06X} {mode} primaryForeground/primary={pri_ratio:.2} < 4.5");
+
+            for (sname, bg) in surfaces {
+                let fg_ratio = wcag_contrast(fg, bg);
+                assert!(fg_ratio >= 4.5, "{source:06X} {mode} foreground/{sname}={fg_ratio:.2} < 4.5");
+                for key in ["codeForeground", "link", "success", "warning", "error"] {
+                    let ratio = wcag_contrast(seeds[key].as_str().unwrap(), bg);
+                    assert!(ratio >= 4.5, "{source:06X} {mode} {key}/{sname}={ratio:.2} < 4.5");
+                }
+                for key in AGY_SYNTAX_TOKENS {
+                    let min_ratio = if key == "comment" { 3.0 } else { 4.5 };
+                    let ratio = wcag_contrast(syntax[key].as_str().unwrap(), bg);
+                    assert!(ratio >= min_ratio, "{source:06X} {mode} syntax.{key}/{sname}={ratio:.2} < {min_ratio}");
+                }
+            }
+
+            let wallpapers = v["wallpapers"].as_object().expect("wallpapers object");
+            assert_eq!(wallpapers.len(), 2);
+            for (slot, expected_src) in
+                [("home", format!("assets/home-{mode}.svg")), ("chat", format!("assets/chat-{mode}.svg"))]
+            {
+                let wp = wallpapers.get(slot).and_then(Value::as_object).expect("wallpaper entry");
+                assert_eq!(wp.get("src").and_then(Value::as_str), Some(expected_src.as_str()));
+                assert_eq!(wp.get("rendering").and_then(Value::as_str), Some("auto"));
+                assert_eq!(wp.get("opacity").and_then(Value::as_i64), Some(1));
+            }
+            assert_valid_svg(&format!("{source:06X} {mode} home"), &antigravity::home_wallpaper_svg(&pal, dark));
+            assert_valid_svg(&format!("{source:06X} {mode} chat"), &antigravity::chat_wallpaper_svg(&pal, dark));
         }
     }
     let _ = std::fs::remove_dir_all(&dir);

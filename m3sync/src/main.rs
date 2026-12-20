@@ -1,6 +1,7 @@
-//! Keep Windows Terminal, Intelligent Terminal, T3 Code, the Claude Code /
-//! Antigravity CLI statuslines and the PowerShell/cmd prompts on a Material 3
-//! Expressive palette derived from the Windows accent colour (or wallpaper).
+//! Keep Windows Terminal, Intelligent Terminal, T3 Code, Antigravity Desktop,
+//! the Claude Code / Antigravity CLI statuslines and the PowerShell/cmd prompts
+//! on a Material 3 Expressive palette derived from the Windows accent colour
+//! (or wallpaper).
 //!
 //!     m3sync                       watch Windows accent + light/dark mode, re-theme on change
 //!     m3sync --source wallpaper    derive directly from TranscodedWallpaper instead

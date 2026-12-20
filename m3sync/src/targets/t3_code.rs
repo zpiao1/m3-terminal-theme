@@ -114,18 +114,18 @@ fn roles(c: &Colors, dark: bool) -> Map<String, Value> {
 }
 
 /// Shift hue into a luminous neighbor spectrum as brightness rises (Google 2026 "Energizing Colors").
-fn hue_shift_luminous(hue: f64) -> f64 {
+pub(super) fn hue_shift_luminous(hue: f64) -> f64 {
     let h = hue.rem_euclid(360.0);
     if (40.0..185.0).contains(&h) { (h + 28.0).rem_euclid(360.0) } else { (h - 34.0).rem_euclid(360.0) }
 }
 
-fn hct_from_hex(hex: &str) -> Hct {
+pub(super) fn hct_from_hex(hex: &str) -> Hct {
     let [r, g, b] = rgb(hex);
     Hct::new(Rgb::new(r, g, b))
 }
 
 /// Derive AI-era hue-shifted Energy gradient tokens anchored to the scheme's primary and tertiary hues.
-fn energy_tokens(c: &Colors, dark: bool) -> [(&'static str, String); 4] {
+pub(super) fn energy_tokens(c: &Colors, dark: bool) -> [(&'static str, String); 4] {
     let primary = hct_from_hex(&c["primary"]);
     let tertiary = hct_from_hex(&c["tertiary"]);
     let (p_h, p_c) = (primary.get_hue(), primary.get_chroma());
