@@ -409,12 +409,16 @@ fn antigravity_theme() {
 
     assert!(!AGY_RESERVED_LABELS.contains(&antigravity::THEME_LABEL), "label must not be reserved");
 
+    let base_dark = antigravity::theme_json(&pal0, true);
+    let base_light = antigravity::theme_json(&pal0, false);
+
     for source in SOURCES {
         let pal = from_source(Rgb::from_u32(source));
         assert_valid_svg(&format!("{source:06X} logo"), &antigravity::logo_svg(&pal));
 
         for dark in [true, false] {
             let mode = if dark { "dark" } else { "light" };
+            let base = if dark { &base_dark } else { &base_light };
             let v = antigravity::theme_json(&pal, dark);
             let serialized = to_json(&v, 2) + "\n";
             assert!(serialized.len() <= 65_536, "{source:06X} {mode} json len={}", serialized.len());
@@ -427,6 +431,10 @@ fn antigravity_theme() {
             for key in AGY_CORE_SEEDS {
                 let hex = seeds.get(key).and_then(Value::as_str).expect("core seed hex");
                 assert!(is_hex6(hex), "{source:06X} {mode} core seed {key}={hex} not #RRGGBB");
+                assert_eq!(
+                    seeds[key], base["seeds"][key],
+                    "{source:06X} {mode} core seed {key} must stay constant across accents"
+                );
             }
             for key in AGY_EXTRA_SEEDS {
                 let hex = seeds.get(key).and_then(Value::as_str).expect("extra seed hex");
@@ -481,6 +489,17 @@ fn antigravity_theme() {
             }
             assert_valid_svg(&format!("{source:06X} {mode} home"), &antigravity::home_wallpaper_svg(&pal, dark));
             assert_valid_svg(&format!("{source:06X} {mode} chat"), &antigravity::chat_wallpaper_svg(&pal, dark));
+        }
+    }
+    let pal3 = from_source(Rgb::from_u32(SOURCES[3]));
+    for dark in [true, false] {
+        let base = if dark { &base_dark } else { &base_light };
+        let other = antigravity::theme_json(&pal3, dark);
+        for key in ["sidebar", "card", "link"] {
+            assert_ne!(
+                other["seeds"][key], base["seeds"][key],
+                "dark={dark} extra seed {key} must still track accent changes"
+            );
         }
     }
     let _ = std::fs::remove_dir_all(&dir);
